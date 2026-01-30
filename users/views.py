@@ -1,20 +1,17 @@
-from rest_framework import permissions
+from rest_framework import generics, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import serializers
 
 
-class ProfileView(APIView):
+class ProfileView(generics.RetrieveAPIView):
     permission_classes = [permissions.IsAuthenticated]
+    serializer_class = serializers.ProfileSerializer
 
-    def get(self, request):
-        return Response(
-            {
-                "balance": request.user.balance,
-                "role": "manager" if request.user.is_manager else "user",
-            }
-        )
+    def get_object(self):
+        # Always return the logged-in user, ignore URL parameters
+        return self.request.user
 
 
 class PromoteToManagerView(APIView):
