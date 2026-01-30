@@ -5,11 +5,16 @@ from rest_framework.views import APIView
 from . import serializers
 
 
-class BalanceView(APIView):
+class ProfileView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        return Response({"balance": request.user.balance})
+        return Response(
+            {
+                "balance": request.user.balance,
+                "role": "manager" if request.user.is_manager else "user",
+            }
+        )
 
 
 class PromoteToManagerView(APIView):
