@@ -26,4 +26,6 @@ urlpatterns = [
     path(
         "api/v1/auth/registration/", include("dj_rest_auth.registration.urls")
     ),
+    # local
+    path("api/v1/users/", include("users.urls")),
 ]
