@@ -1,6 +1,10 @@
+from django.contrib.auth.models import AnonymousUser
+from django.db.models import F
 from rest_framework import generics, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from users import models
 
 from . import serializers
 
@@ -39,3 +43,23 @@ class PromoteToManagerView(generics.GenericAPIView):
                     "message": "Changed requested user's role to manager",
                 }
             )
+
+
+class ChargeView(generics.GenericAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = serializers.ChargeSerializer
+
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        amount = serializer.validated_data["amount"]
+        self.request.user.balance = F("balance") + amount  # type: ignore
+        self.request.user.save()
+        return Response(
+            {
+                "status": True,
+                "message": "successfully increased user's balance",
+                "new_balance": self.request.user.balance,  # type: ignore
+            }
+        )
