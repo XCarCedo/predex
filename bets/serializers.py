@@ -13,3 +13,8 @@ class BetSerializer(serializers.ModelSerializer):
             "yes_shares_sold",
             "no_shares_sold",
         )
+        read_only_fields = (
+            "base_share_price",
+            "yes_shares_sold",
+            "no_shares_sold",
+        )
