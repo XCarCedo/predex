@@ -8,6 +8,9 @@ from .utils import calculate_price
 class Bet(models.Model):
     title = models.CharField(max_length=50)
     description = models.CharField(max_length=500)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE
+    )
 
     base_share_price = models.DecimalField(
         null=True, blank=True, decimal_places=2, max_digits=10
