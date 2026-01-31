@@ -28,4 +28,5 @@ urlpatterns = [
     ),
     # local
     path("api/v1/users/", include("users.urls")),
+    path("api/v1/bets/", include("bets.urls")),
 ]
