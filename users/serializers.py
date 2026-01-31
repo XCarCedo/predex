@@ -20,4 +20,4 @@ class ProfileSerializer(serializers.ModelSerializer):
         read_only_fields = ("id", "username", "email", "role", "balance")
 
     def get_role(self, obj):
-        return "manager" if obj.is_manager else "user"
+        return "manager" if obj.is_manager or obj.is_staff else "user"
