@@ -14,12 +14,12 @@ class ProfileView(generics.RetrieveAPIView):
         return self.request.user
 
 
-class PromoteToManagerView(APIView):
+class PromoteToManagerView(generics.GenericAPIView):
     serializer_class = serializers.PromoteToManagerSerializer
     permission_classes = [permissions.IsAdminUser]
 
     def post(self, request):
-        serializer = self.serializer_class(data=request.data)
+        serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         requested_user = serializer.validated_data["user"]
