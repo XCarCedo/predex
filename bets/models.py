@@ -50,7 +50,7 @@ class Share(models.Model):
         YES = "YES", _("yes")
         NO = "NO", _("no")
 
-    bought_by = models.ForeignKey(
+    user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="shares",
