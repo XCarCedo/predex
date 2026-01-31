@@ -1,4 +1,4 @@
-from django.conf.global_settings import AUTH_USER_MODEL
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -51,7 +51,9 @@ class Share(models.Model):
         NO = "NO", _("no")
 
     bought_by = models.ForeignKey(
-        AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="shares"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="shares",
     )
     bet = models.ForeignKey(
         Bet, on_delete=models.CASCADE, related_name="shares"
