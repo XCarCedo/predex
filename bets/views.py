@@ -1,3 +1,14 @@
-from django.shortcuts import render
+from rest_framework import generics
 
-# Create your views here.
+from . import models, permissions, serializers
+
+
+class BetListView(generics.ListCreateAPIView):
+    queryset = models.Bet.objects.all()
+    serializer_class = serializers.BetSerializer
+
+
+class BetDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = models.Bet.objects.all()
+    serializer_class = serializers.BetSerializer
+    permission_classes = [permissions.IsManagerOrReadOnlyPermission]
