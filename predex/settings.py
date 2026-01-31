@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "allauth.socialaccount",
     # local
     "users",
+    "bets",
 ]
 
 SITE_ID = 1
