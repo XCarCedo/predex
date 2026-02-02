@@ -1,4 +1,9 @@
-def calculate_price(yes_shares, no_shares, base_share_price=1, jackpot=100):
+from decimal import Decimal
+
+
+def calculate_price(
+    yes_shares, no_shares, base_share_price=Decimal(1), jackpot=100
+):
     """
     Calculate live YES and NO share prices for a binary prediction market.
 
@@ -16,7 +21,7 @@ def calculate_price(yes_shares, no_shares, base_share_price=1, jackpot=100):
 
     total = effective_yes + effective_no
 
-    yes_price = (effective_yes / total) * base_share_price
-    no_price = (effective_no / total) * base_share_price
+    yes_price = Decimal(effective_yes / total) * base_share_price
+    no_price = Decimal(effective_no / total) * base_share_price
 
     return {"yes": round(yes_price, 4), "no": round(no_price, 4)}
