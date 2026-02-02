@@ -6,6 +6,7 @@ from . import models, permissions, serializers
 class BetListView(generics.ListCreateAPIView):
     queryset = models.Bet.objects.all()
     serializer_class = serializers.BetSerializer
+    permission_classes = [permissions.IsManagerOrReadOnlyPermission]
 
 
 class BetDetailView(generics.RetrieveUpdateDestroyAPIView):
