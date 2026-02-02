@@ -7,6 +7,7 @@ class BetSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Bet
         fields = (
+            "id",
             "title",
             "description",
             "base_share_price",
