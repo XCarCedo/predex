@@ -19,7 +19,7 @@ def update_bet_prices_on_share_delete(sender, instance, **kwargs):
     instance.bet._update_prices()
 
 
-@receiver([post_save, post_delete], sender=Share)
+@receiver([post_save], sender=Share)
 def update_bet_prices_on_new_share(sender, instance, **kwargs):
     """
     Increases x_shares_sold by the amount that was created.
