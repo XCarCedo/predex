@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -20,7 +22,12 @@ class Bet(models.Model):
     yes_shares_sold = models.IntegerField(default=0)
     no_shares_sold = models.IntegerField(default=0)
 
-    _prices = {}
+    no_share_price = models.DecimalField(
+        decimal_places=2, max_digits=10, blank=True, null=True
+    )
+    yes_share_price = models.DecimalField(
+        decimal_places=2, max_digits=10, blank=True, null=True
+    )
 
     def __str__(self):
         return self.title
@@ -32,20 +39,16 @@ class Bet(models.Model):
         1. Initial creation: Uses jackpot and base_share_price only (no shares sold yet).
         2. Share purchase: Recalculates using current share counts plus base values.
         """
-        self._prices = calculate_price(
+        _prices = calculate_price(
             self.yes_shares_sold,
             self.no_shares_sold,
             self.base_share_price,
             self.jackpot,
         )
 
-    @property
-    def yes_share_price(self):
-        return self._prices["yes"]
-
-    @property
-    def no_share_price(self):
-        return self._prices["no"]
+        self.yes_share_price = _prices["no"]
+        self.no_share_price = _prices["yes"]
+        self.save()
 
 
 class Share(models.Model):
