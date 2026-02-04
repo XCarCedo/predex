@@ -11,3 +11,6 @@ wheels/
 
 # Django
 db.sqlite3
+
+# etc
+.todo
