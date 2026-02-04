@@ -15,7 +15,7 @@ class Bet(models.Model):
     )
 
     base_share_price = models.DecimalField(
-        null=True, blank=True, decimal_places=2, max_digits=10
+        default=Decimal("1"), decimal_places=2, max_digits=10
     )
     jackpot = models.IntegerField(default=1000)
 
