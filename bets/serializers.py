@@ -18,3 +18,7 @@ class BetSerializer(serializers.ModelSerializer):
             "yes_shares_sold",
             "no_shares_sold",
         )
+
+
+class BuyShareSerializer(serializers.Serializer):
+    amount = serializers.IntegerField()
