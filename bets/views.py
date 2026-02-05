@@ -6,7 +6,6 @@ from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework import permissions as drf_permissions
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from . import models, permissions, serializers
 from .utils import bet_is_valid
