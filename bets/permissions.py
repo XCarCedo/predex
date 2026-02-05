@@ -12,3 +12,10 @@ class IsManagerOrReadOnlyPermission(BasePermission):
         return not isinstance(request.user, AnonymousUser) and (
             request.user.is_manager or request.user.is_staff  # type: ignore
         )
+
+
+class IsManagerOrStaff(BasePermission):
+    def has_permission(self, request: Request):
+        return not isinstance(request.user, AnonymousUser) and (
+            request.user.is_manager or request.user.is_staff  # type: ignore
+        )
