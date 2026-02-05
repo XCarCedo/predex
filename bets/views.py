@@ -27,10 +27,18 @@ class BuySharesView(generics.GenericAPIView):
     serializer_class = serializers.BuyShareSerializer
     permission_classes = [drf_permissions.IsAuthenticated]
 
+    def _bet_is_valid(self, bet: models.Bet):
+        if not bet.active:
+            return Response(
+                {"detail": "No Bet matches the given query."},
+                status.HTTP_404_NOT_FOUND,
+            )
+
     def get(self, request, *args, **kwargs):
         requested_bet: models.Bet = get_object_or_404(
             models.Bet, pk=kwargs.get("pk")
         )
+        self._bet_is_valid(requested_bet)
         return Response(
             {
                 "id": requested_bet.pk,
@@ -43,6 +51,7 @@ class BuySharesView(generics.GenericAPIView):
         requested_bet: models.Bet = get_object_or_404(
             models.Bet, pk=kwargs.get("pk")
         )
+        self._bet_is_valid(requested_bet)
         # Validate data
         serializer = self.get_serializer(data=request.POST or None)
         serializer.is_valid(raise_exception=True)
