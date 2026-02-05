@@ -24,3 +24,7 @@ class BetSerializer(serializers.ModelSerializer):
 class BuyShareSerializer(serializers.Serializer):
     side = serializers.ChoiceField(("yes", "no"))
     amount = serializers.IntegerField()
+
+
+class EmptySerializer(serializers.Serializer):
+    pass

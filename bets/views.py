@@ -27,8 +27,9 @@ class BetDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [permissions.IsManagerOrReadOnlyPermission]
 
 
-class EndBetView(APIView):
+class EndBetView(generics.GenericAPIView):
     permission_classes = [permissions.IsManagerOrStaff]
+    serializer_class = serializers.EmptySerializer
 
     def get(self, request, *args, **kwargs):
         # Get the bet object and verify that its not soft deleted
