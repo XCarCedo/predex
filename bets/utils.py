@@ -1,5 +1,9 @@
 from decimal import Decimal
 
+from django.http import Http404
+
+from . import models
+
 
 def calculate_price(
     yes_shares, no_shares, base_share_price=Decimal(1), jackpot=100
@@ -25,3 +29,8 @@ def calculate_price(
     no_price = Decimal(effective_no / total) * base_share_price
 
     return {"yes": round(yes_price, 4), "no": round(no_price, 4)}
+
+
+def bet_is_valid(bet: models.Bet):
+    if not bet.active:
+        raise Http404({"detail": "No Bet matches the given query."})

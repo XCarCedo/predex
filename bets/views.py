@@ -2,7 +2,6 @@ from decimal import Decimal
 
 from django.db import transaction
 from django.db.models import F
-from django.http import Http404
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework import permissions as drf_permissions
@@ -10,6 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import models, permissions, serializers
+from .utils import bet_is_valid
 
 
 class BetListView(generics.ListCreateAPIView):
@@ -30,16 +30,12 @@ class BetDetailView(generics.RetrieveUpdateDestroyAPIView):
 class EndBetView(APIView):
     permission_classes = [permissions.IsManagerOrStaff]
 
-    def _bet_is_valid(self, bet: models.Bet):
-        if not bet.active:
-            raise Http404({"detail": "No Bet matches the given query."})
-
     def get(self, request, *args, **kwargs):
         # Get the bet object and verify that its not soft deleted
         requested_bet: models.Bet = get_object_or_404(
             models.Bet.objects.prefetch_related("shares"), pk=kwargs.get("pk")
         )
-        self._bet_is_valid(requested_bet)
+        bet_is_valid(requested_bet)
         # Calculate the total amount of money spent on this bet by shares
         related_shares = requested_bet.shares  # type: ignore
         jackpot = requested_bet.jackpot
@@ -64,7 +60,7 @@ class EndBetView(APIView):
             models.Bet.objects.prefetch_related("shares__buyer"),
             pk=kwargs.get("pk"),
         )
-        self._bet_is_valid(requested_bet)
+        bet_is_valid(requested_bet)
         # Iterate over the shares and give the users their won shares
         with transaction.atomic():
             related_shares = requested_bet.shares  # type: ignore
@@ -88,18 +84,11 @@ class BuySharesView(generics.GenericAPIView):
     serializer_class = serializers.BuyShareSerializer
     permission_classes = [drf_permissions.IsAuthenticated]
 
-    def _bet_is_valid(self, bet: models.Bet):
-        if not bet.active:
-            return Response(
-                {"detail": "No Bet matches the given query."},
-                status.HTTP_404_NOT_FOUND,
-            )
-
     def get(self, request, *args, **kwargs):
         requested_bet: models.Bet = get_object_or_404(
             models.Bet, pk=kwargs.get("pk")
         )
-        self._bet_is_valid(requested_bet)
+        bet_is_valid(requested_bet)
         return Response(
             {
                 "id": requested_bet.pk,
@@ -112,7 +101,7 @@ class BuySharesView(generics.GenericAPIView):
         requested_bet: models.Bet = get_object_or_404(
             models.Bet, pk=kwargs.get("pk")
         )
-        self._bet_is_valid(requested_bet)
+        bet_is_valid(requested_bet)
         # Validate data
         serializer = self.get_serializer(data=request.POST or None)
         serializer.is_valid(raise_exception=True)
