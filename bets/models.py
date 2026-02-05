@@ -67,3 +67,4 @@ class Share(models.Model):
     )
     side = models.CharField(max_length=3, choices=ShareSideChoices)
     count = models.IntegerField()
+    bought_for = models.DecimalField(max_digits=10, decimal_places=2)

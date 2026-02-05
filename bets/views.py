@@ -76,6 +76,7 @@ class BuySharesView(generics.GenericAPIView):
                 bet=requested_bet,
                 side=serializer.validated_data["side"].upper(),
                 count=serializer.validated_data["amount"],
+                bought_for=cost,
             )
 
             request.user.save()
