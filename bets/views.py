@@ -13,7 +13,7 @@ from .utils import bet_is_valid
 
 
 class BetListView(generics.ListCreateAPIView):
-    queryset = models.Bet.objects.all()
+    queryset = models.Bet.objects.filter(active=True)
     serializer_class = serializers.BetSerializer
     permission_classes = [permissions.IsManagerOrReadOnlyPermission]
 
@@ -22,7 +22,7 @@ class BetListView(generics.ListCreateAPIView):
 
 
 class BetDetailView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = models.Bet.objects.all()
+    queryset = models.Bet.objects.filter(active=True)
     serializer_class = serializers.BetSerializer
     permission_classes = [permissions.IsManagerOrReadOnlyPermission]
 
