@@ -1,9 +1,13 @@
+from decimal import Decimal
+
 from django.db import transaction
 from django.db.models import F
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework import permissions as drf_permissions
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from . import models, permissions, serializers
 
@@ -21,6 +25,63 @@ class BetDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = models.Bet.objects.all()
     serializer_class = serializers.BetSerializer
     permission_classes = [permissions.IsManagerOrReadOnlyPermission]
+
+
+class EndBetView(APIView):
+    permission_classes = [permissions.IsManagerOrStaff]
+
+    def _bet_is_valid(self, bet: models.Bet):
+        if not bet.active:
+            raise Http404({"detail": "No Bet matches the given query."})
+
+    def get(self, request, *args, **kwargs):
+        # Get the bet object and verify that its not soft deleted
+        requested_bet: models.Bet = get_object_or_404(
+            models.Bet.objects.prefetch_related("shares"), pk=kwargs.get("pk")
+        )
+        self._bet_is_valid(requested_bet)
+        # Calculate the total amount of money spent on this bet by shares
+        related_shares = requested_bet.shares  # type: ignore
+        jackpot = requested_bet.jackpot
+        total = Decimal("0.00")
+        for share in related_shares.all():
+            total += share.bought_for
+        # Calculate the profit
+        profit = total - jackpot
+        return Response(
+            {
+                "total_money": total,
+                "jackpot": requested_bet.jackpot,
+                "message": f"There's a total of {total}$ spent on this bet"
+                f" and with the jackpot of {jackpot}$ there will be a "
+                f"{'gain' if profit > 0 else 'loss'} of {profit}$",
+            }
+        )
+
+    def post(self, request, *args, **kwargs):
+        # Get the bet object and verify that its not soft deleted
+        requested_bet: models.Bet = get_object_or_404(
+            models.Bet.objects.prefetch_related("shares__buyer"),
+            pk=kwargs.get("pk"),
+        )
+        self._bet_is_valid(requested_bet)
+        # Iterate over the shares and give the users their won shares
+        with transaction.atomic():
+            related_shares = requested_bet.shares  # type: ignore
+            for share in related_shares.all():
+                share_buyer = share.buyer
+                share_buyer.balance = F("balance") + (
+                    share.count * requested_bet.base_share_price
+                )
+                share_buyer.save()
+            requested_bet.active = False
+            requested_bet.save()
+        return Response(
+            {
+                "status": True,
+                "message": "Successfully ended the bet and gave winning share holders their prizes",
+            }
+        )
 
 
 class BuySharesView(generics.GenericAPIView):
