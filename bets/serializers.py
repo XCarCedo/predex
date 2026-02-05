@@ -10,6 +10,7 @@ class BetSerializer(serializers.ModelSerializer):
             "id",
             "title",
             "description",
+            "jackpot",
             "base_share_price",
             "yes_shares_sold",
             "no_shares_sold",
