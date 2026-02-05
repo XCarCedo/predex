@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.db.models import F
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import generics, status
 from rest_framework import permissions as drf_permissions
 from rest_framework.response import Response
@@ -30,6 +31,22 @@ class EndBetView(generics.GenericAPIView):
     permission_classes = [permissions.IsManagerOrStaff]
     serializer_class = serializers.EmptySerializer
 
+    @extend_schema(
+        responses={
+            "200": OpenApiResponse(
+                description="Success response",
+                response={
+                    "type": "object",
+                    "properties": {
+                        "total_money": {"type": "number", "format": "decimal"},
+                        "jackpot": {"type": "number", "format": "decimal"},
+                        "message": {"type": "string"},
+                    },
+                },
+            ),
+            "404": OpenApiResponse(description="Not found"),
+        }
+    )
     def get(self, request, *args, **kwargs):
         # Get the bet object and verify that its not soft deleted
         requested_bet: models.Bet = get_object_or_404(
@@ -54,6 +71,21 @@ class EndBetView(generics.GenericAPIView):
             }
         )
 
+    @extend_schema(
+        responses={
+            "200": OpenApiResponse(
+                description="Success response",
+                response={
+                    "type": "object",
+                    "properties": {
+                        "status": {"type": "boolean"},
+                        "message": {"type": "string"},
+                    },
+                },
+            ),
+            "404": OpenApiResponse(description="Not found"),
+        }
+    )
     def post(self, request, *args, **kwargs):
         # Get the bet object and verify that its not soft deleted
         requested_bet: models.Bet = get_object_or_404(
@@ -84,6 +116,28 @@ class BuySharesView(generics.GenericAPIView):
     serializer_class = serializers.BuyShareSerializer
     permission_classes = [drf_permissions.IsAuthenticated]
 
+    @extend_schema(
+        responses={
+            "200": OpenApiResponse(
+                description="Success response",
+                response={
+                    "type": "object",
+                    "properties": {
+                        "id": {"type": "number", "format": "int"},
+                        "yes_share_price": {
+                            "type": "number",
+                            "format": "decimal",
+                        },
+                        "no_share_price": {
+                            "type": "number",
+                            "format": "decimal",
+                        },
+                    },
+                },
+            ),
+            "404": OpenApiResponse(description="Not found"),
+        }
+    )
     def get(self, request, *args, **kwargs):
         requested_bet: models.Bet = get_object_or_404(
             models.Bet, pk=kwargs.get("pk")
@@ -97,6 +151,21 @@ class BuySharesView(generics.GenericAPIView):
             }
         )
 
+    @extend_schema(
+        responses={
+            "200": OpenApiResponse(
+                description="Success response",
+                response={
+                    "type": "object",
+                    "properties": {
+                        "status": {"type": "boolean"},
+                        "message": {"type": "string"},
+                    },
+                },
+            ),
+            "404": OpenApiResponse(description="Not found"),
+        }
+    )
     def post(self, request, *args, **kwargs):
         requested_bet: models.Bet = get_object_or_404(
             models.Bet, pk=kwargs.get("pk")
